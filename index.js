@@ -11,7 +11,9 @@ mongoose.connect(process.env.MONGO_URL)
 
 const app = express();
 
-app.use(cors())
+app.use(cors({
+    
+}))
 app.listen(PORT,()=>{
     console.log("connected sucessfully on port: http://localhost:" + PORT)
 })
@@ -165,5 +167,37 @@ app.put("/product/:id",async(req,res)=>{
 })
 app.delete("/product/:id",async(req,res)=>{
     const del = await products.findOneAndDelete({id:req.params.id})
+    res.json(del)
+})
+
+const model_schema=new mongoose.Schema({
+    id:{type:Number, unique:true, required: true},
+    name:String,
+    stats:String,
+    price:Number
+})
+const models=mongoose.model("models",model_schema)
+app.post("/model",(req,res)=>{
+    const post = models.create(req.body);
+    res.json(post);
+})
+
+app.get("/model", async(req,res)=>{
+    const get = await models.find();
+    res.send(get);
+})
+app.get("/model/:id", async(req,res)=>{
+    const get =await models.findOne({id:req.params.id})
+    res.send(get)
+})
+app.put("/model/:id",async(req,res)=>{
+    const put =await models.findOneAndUpdate
+    (
+        {id:req.params.id},req.body,{new:true}
+    )
+    res.json(put)
+})
+app.delete("/model/:id",async(req,res)=>{
+    const del = await models.findOneAndDelete({id:req.params.id})
     res.json(del)
 })
